@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA FFX — User Portal</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--line:#27334e;--orange:#ff8a24;--muted:#9ba8c2;--white:#f6f8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#29203a,#0b1020 48%);color:var(--white);font:15px system-ui,Arial}
+header{padding:18px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1020ed;backdrop-filter:blur(14px);z-index:2}
+.brand{font-size:22px;font-weight:900;letter-spacing:1px}.brand b{color:var(--orange)}button{border:0;border-radius:12px;background:var(--orange);color:#1a1209;font-weight:800;padding:11px 16px;cursor:pointer}button.secondary{background:#26334f;color:white}button.danger{background:#532b35;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1050px;margin:25px auto;padding:0 16px}.hero,.card{background:linear-gradient(145deg,#19243c,#11192b);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:17px;box-shadow:0 15px 40px #0003}
+h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px)}h2{margin:0 0 14px;font-size:20px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.field{display:grid;gap:6px;margin:10px 0}input,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1426;color:white;outline:none}label{font-size:13px;color:#b8c4da}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab{background:#202c45;color:white}.tab.active{background:var(--orange);color:#1a1209}.hidden{display:none!important}.pkg{border:1px solid var(--line);background:#101a2d;border-radius:15px;padding:16px;cursor:pointer}.pkg.selected{border:2px solid var(--orange)}.price{font-size:22px;font-weight:900;color:var(--orange)}.notice{padding:12px;border-radius:12px;background:#172945;color:#c9d8f4;margin:10px 0}.status{font-weight:800;text-transform:capitalize}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.small{font-size:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#26334f;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:90%}
+@media(max-width:600px){header{padding:14px}.brand{font-size:18px}main{margin:16px auto}.hero,.card{padding:17px}}
+</style></head>
+<body>
+<header><div class="brand">AURA <b>FFX</b></div><div id="userBadge" class="muted small">Not signed in</div></header>
+<main>
+<section class="hero"><h1>Free Fire Diamond Top-Up</h1><p class="muted">Fast order submission • Track your orders • Manage wallet requests</p></section>
+<section id="auth" class="card">
+<h2>Welcome</h2><div class="tabs"><button class="tab active" id="loginTab">Login</button><button class="tab" id="registerTab">Create account</button></div>
+<div class="field"><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+<div class="field"><label>Password</label><input id="password" type="password" placeholder="At least 6 characters"></div>
+<button id="authBtn">Login</button><p class="muted small">Create an account to place orders and view your order history.</p>
+</section>
+<div id="app" class="hidden">
+<div class="tabs"><button class="tab active" data-page="topup">Top Up</button><button class="tab" data-page="orders">My Orders</button><button class="tab" data-page="wallet">Add Money</button><button class="tab" data-page="account">Account</button></div>
+<section id="topup" class="page card"><h2>Choose Diamond Package</h2><div class="grid" id="packages"></div>
+<div class="field"><label>Free Fire Player UID</label><input id="playerUid" inputmode="numeric" placeholder="Enter Player UID"></div>
+<div class="field"><label>Player nickname (optional)</label><input id="nickname" placeholder="In-game name"></div>
+<div class="field"><label>Payment method</label><select id="payMethod"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select></div>
+<div class="field"><label>Transaction ID / payment reference</label><input id="trx" placeholder="Enter transaction ID"></div>
+<div class="notice">Submit only after completing payment using the payment instructions provided by the site owner. Your order remains pending until admin review.</div>
+<button id="placeOrder">Submit Top-Up Order</button></section>
+<section id="orders" class="page card hidden"><h2>My Orders</h2><div id="ordersList" class="muted">Sign in to view orders.</div></section>
+<section id="wallet" class="page card hidden"><h2>Wallet Add Money Request</h2><div class="field"><label>Amount (BDT)</label><input id="walletAmount" type="number" min="20" placeholder="Minimum 20"></div><div class="field"><label>Payment method</label><select id="walletMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></div><div class="field"><label>Sender number</label><input id="senderNumber" inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field"><label>Transaction ID</label><input id="walletTrx" placeholder="Transaction reference"></div><button id="walletSubmit">Send Request</button><p class="muted small">Wallet balance is updated only after an admin verifies your payment.</p><div id="walletList"></div></section>
+<section id="account" class="page card hidden"><h2>My Account</h2><p id="accountInfo" class="muted"></p><button class="secondary" id="logout">Logout</button></section>
+</div>
+</main><div class="toast" id="toast"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,query,where,getDocs,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDZPV_BeizSZjatnfTbsdqfWzbzoYTcrGc",
+  authDomain: "aura-ffx-d6921.firebaseapp.com",
+  databaseURL: "https://aura-ffx-d6921-default-rtdb.firebaseio.com",
+  projectId: "aura-ffx-d6921",
+  storageBucket: "aura-ffx-d6921.firebasestorage.app",
+  messagingSenderId: "329561600016",
+  appId: "1:329561600016:web:96bad7f445d8832dd91a95",
+  measurementId: "G-LE7VKJJ91Z"
+};
+const appFB=initializeApp(firebaseConfig),auth=getAuth(appFB),db=getFirestore(appFB);
+const $=id=>document.getElementById(id);let currentUser=null,mode="login",selected=null;
+const products=[{id:"p100",name:"100 Diamonds",diamonds:100,price:80},{id:"p210",name:"210 Diamonds",diamonds:210,price:160},{id:"p530",name:"530 Diamonds",diamonds:530,price:390},{id:"p1080",name:"1080 Diamonds",diamonds:1080,price:770},{id:"p2200",name:"2200 Diamonds",diamonds:2200,price:1540}];
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==p));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="orders")loadOrders();if(p==="wallet")loadWallet();}
+function renderPackages(){$("packages").innerHTML=products.map(p=>`<div class="pkg ${selected===p.id?"selected":""}" data-id="${p.id}"><b>${p.name}</b><div class="price">৳${p.price}</div><span class="muted small">Select package</span></div>`).join("");document.querySelectorAll(".pkg").forEach(el=>el.onclick=()=>{selected=el.dataset.id;renderPackages()})}
+renderPackages();
+$("loginTab").onclick=()=>setMode("login");$("registerTab").onclick=()=>setMode("register");
+function setMode(m){mode=m;$("loginTab").classList.toggle("active",m==="login");$("registerTab").classList.toggle("active",m==="register");$("authBtn").textContent=m==="login"?"Login":"Create account"}
+$("authBtn").onclick=async()=>{try{const e=$("email").value.trim(),p=$("password").value;if(!e||p.length<6)throw Error("Enter a valid email and password (6+ characters).");if(mode==="login")await signInWithEmailAndPassword(auth,e,p);else await createUserWithEmailAndPassword(auth,e,p);toast("Account ready.");}catch(e){toast(e.message)}};
+document.querySelectorAll("[data-page]").forEach(x=>x.onclick=()=>showPage(x.dataset.page));
+onAuthStateChanged(auth,u=>{currentUser=u;$("auth").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);$("userBadge").textContent=u?u.email:"Not signed in";if(u){$("accountInfo").textContent=`Signed in as ${u.email} • UID: ${u.uid}`;showPage("topup")}});
+$("logout").onclick=()=>signOut(auth);
+$("placeOrder").onclick=async()=>{try{if(!currentUser)throw Error("Please login.");const prod=products.find(p=>p.id===selected);if(!prod)throw Error("Select a diamond package.");const uid=$("playerUid").value.trim(),trx=$("trx").value.trim();if(!uid||!trx)throw Error("Player UID and transaction ID are required.");await addDoc(collection(db,"orders"),{uid:currentUser.uid,email:currentUser.email,playerUid:uid,nickname:$("nickname").value.trim(),productId:prod.id,productName:prod.name,diamonds:prod.diamonds,paymentMethod:$("payMethod").value,transactionId:trx,status:"pending",createdAt:serverTimestamp()});toast("Order submitted. Await admin verification.");$("playerUid").value="";$("trx").value="";showPage("orders")}catch(e){toast(e.message)}};
+async function loadOrders(){try{const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));const snap=await getDocs(q);const arr=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));$("ordersList").innerHTML=arr.length?arr.map(o=>`<div class="row"><div><b>${o.productName||"Top-up"}</b><div class="muted small">UID: ${o.playerUid||"—"} • ${o.transactionId||""}</div></div><span class="status">${o.status||"pending"}</span></div>`).join(""):"No orders yet."}catch(e){$("ordersList").textContent=e.message}}
+$("walletSubmit").onclick=async()=>{try{const amount=Number($("walletAmount").value),sender=$("senderNumber").value.trim(),trx=$("walletTrx").value.trim();if(amount<20||!sender||!trx)throw Error("Enter amount (minimum ৳20), sender number and transaction ID.");await addDoc(collection(db,"walletRequests"),{uid:currentUser.uid,email:currentUser.email,amount,paymentMethod:$("walletMethod").value,senderNumber:sender,transactionId:trx,status:"pending",createdAt:serverTimestamp()});toast("Wallet request sent for review.");$("walletAmount").value="";$("walletTrx").value="";loadWallet()}catch(e){toast(e.message)}};
+async function loadWallet(){try{const snap=await getDocs(query(collection(db,"walletRequests"),where("uid","==",currentUser.uid)));$("walletList").innerHTML=snap.empty?"":snap.docs.map(d=>{const x=d.data();return `<div class="row"><span>৳${x.amount} • ${x.paymentMethod}</span><b>${x.status}</b></div>`}).join("")}catch(e){$("walletList").textContent=e.message}}
+</script></body></html>
