@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b12" />
+  <title>ONE EDITOR — Creative Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">O</span><span>ONE <b>EDITOR</b></span></a>
+      <div class="top-actions">
+        <span id="authStatus" class="auth-status">Guest mode</span>
+        <button class="btn btn-quiet" id="signInBtn">Sign in</button>
+        <button class="btn btn-primary" id="saveCloudBtn">Save to cloud</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <div class="side-heading">WORKSPACE</div>
+        <button class="tool active" data-panel="image"><span>▧</span> Image</button>
+        <button class="tool" data-panel="adjust"><span>◐</span> Adjust</button>
+        <button class="tool" data-panel="effects"><span>✧</span> Effects</button>
+        <button class="tool" data-panel="text"><span>T</span> Text</button>
+        <button class="tool" data-panel="transform"><span>↻</span> Transform</button>
+        <div class="side-note">ONE EDITOR<br><small>Creative studio</small></div>
+      </aside>
+
+      <section class="editor-area">
+        <div class="editor-toolbar">
+          <div>
+            <div class="eyebrow">YOUR CREATIVE SPACE</div>
+            <h1>Photo editor</h1>
+          </div>
+          <div class="toolbar-actions">
+            <button class="icon-btn" id="undoBtn" title="Undo">↶</button>
+            <button class="icon-btn" id="redoBtn" title="Redo">↷</button>
+            <button class="btn btn-quiet" id="resetBtn">Reset</button>
+            <button class="btn btn-primary" id="exportBtn">Export ↗</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <div class="empty-state" id="emptyState">
+            <div class="upload-icon">＋</div>
+            <h2>Start creating</h2>
+            <p>Upload a photo to begin editing</p>
+            <label class="btn btn-primary upload-label" for="fileInput">Choose image</label>
+            <span class="file-hint">JPG, PNG or WEBP · Stored locally until you save</span>
+          </div>
+          <canvas id="editorCanvas" aria-label="Photo editing canvas"></canvas>
+        </div>
+
+        <div class="bottom-bar">
+          <span id="imageInfo">No image loaded</span>
+          <div class="zoom-controls">
+            <button class="icon-btn small" id="zoomOut">−</button>
+            <span id="zoomValue">100%</span>
+            <button class="icon-btn small" id="zoomIn">＋</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <div class="panel-header">
+          <div><div class="eyebrow">EDITING TOOLS</div><h2 id="panelTitle">Image</h2></div>
+        </div>
+        <section class="panel active" id="panel-image">
+          <label class="field-label" for="fileInput">Upload image</label>
+          <label class="drop-upload" for="fileInput"><span>＋</span><b>Choose a photo</b><small>PNG, JPG, WEBP</small></label>
+          <div class="control-group">
+            <label class="field-label">Quick actions</label>
+            <button class="wide-btn" id="fitBtn">Fit image to canvas</button>
+          </div>
+          <div class="tip-card"><b>Tip</b><p>Use Adjust and Effects to give your photo a fresh look. Export when you're happy.</p></div>
+        </section>
+
+        <section class="panel" id="panel-adjust">
+          <div class="slider-control"><div><label>Brightness</label><output id="brightnessOut">100%</output></div><input id="brightness" type="range" min="0" max="200" value="100"></div>
+          <div class="slider-control"><div><label>Contrast</label><output id="contrastOut">100%</output></div><input id="contrast" type="range" min="0" max="200" value="100"></div>
+          <div class="slider-control"><div><label>Saturation</label><output id="saturationOut">100%</output></div><input id="saturation" type="range" min="0" max="200" value="100"></div>
+          <div class="slider-control"><div><label>Blur</label><output id="blurOut">0px</output></div><input id="blur" type="range" min="0" max="12" value="0"></div>
+          <button class="wide-btn" id="resetAdjustBtn">Reset adjustments</button>
+        </section>
+
+        <section class="panel" id="panel-effects">
+          <label class="field-label">One-tap filters</label>
+          <div class="filter-grid">
+            <button class="filter-btn" data-filter="none"><span class="filter-preview original"></span>Original</button>
+            <button class="filter-btn" data-filter="grayscale"><span class="filter-preview mono"></span>B&W</button>
+            <button class="filter-btn" data-filter="sepia"><span class="filter-preview sepia"></span>Vintage</button>
+            <button class="filter-btn" data-filter="warm"><span class="filter-preview warm"></span>Warm</button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-text">
+          <label class="field-label" for="textInput">Your text</label>
+          <textarea id="textInput" rows="3" placeholder="Type something creative..."></textarea>
+          <label class="field-label" for="textColor">Text color</label>
+          <input id="textColor" type="color" value="#ffffff" class="color-input">
+          <label class="field-label" for="textSize">Text size</label>
+          <input id="textSize" type="range" min="16" max="120" value="48">
+          <button class="btn btn-primary full-btn" id="addTextBtn">Add text to image</button>
+          <p class="microcopy">Text is placed near the center. You can add multiple text layers.</p>
+        </section>
+
+        <section class="panel" id="panel-transform">
+          <label class="field-label">Rotate</label>
+          <div class="button-row"><button class="wide-btn" id="rotateLeft">↶ 90°</button><button class="wide-btn" id="rotateRight">↷ 90°</button></div>
+          <label class="field-label">Flip</label>
+          <div class="button-row"><button class="wide-btn" id="flipH">↔ Horizontal</button><button class="wide-btn" id="flipV">↕ Vertical</button></div>
+        </section>
+      </aside>
+    </main>
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <dialog id="authDialog" class="modal">
+    <form method="dialog" class="modal-card" id="authForm">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <div class="eyebrow">ONE EDITOR ACCOUNT</div>
+      <h2>Sign in to sync your work</h2>
+      <p>Your edited image can be uploaded to your private Firebase account.</p>
+      <label class="field-label" for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email">
+      <label class="field-label" for="passwordInput">Password</label>
+      <input id="passwordInput" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+      <div class="button-row"><button type="button" class="btn btn-quiet" id="registerBtn">Create account</button><button type="button" class="btn btn-primary" id="loginBtn">Sign in</button></div>
+      <small class="microcopy">Enable Email/Password sign-in in Firebase Authentication first.</small>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
