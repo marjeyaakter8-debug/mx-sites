@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHNAF YT APK Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Noto+Sans+Bengali&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:#000;color:#eee;font:15px/1.55 Manrope,'Noto Sans Bengali',sans-serif;padding:24px 16px 72px;min-height:100vh;overflow-x:hidden}
+main{max-width:520px;margin:auto;position:relative;z-index:1}
+.orb{position:fixed;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ddd,#666 18%,#222 50%,#030303 74%);box-shadow:0 30px 60px #000,inset -8px -10px 24px #000;animation:f 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes f{to{transform:translate(28px,-48px) scale(1.07)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff22,0 20px 40px #0008;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;padding:20px;margin-bottom:16px}
+.profile{text-align:center;padding:30px 20px 24px}
+label.av{display:grid;place-items:center;margin:0 auto;width:104px;height:104px;border-radius:50%;padding:3px;background:conic-gradient(#fff,#333,#bbb,#222,#fff);cursor:pointer;text-transform:none}
+.av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#000;overflow:hidden;font:600 11px Manrope;color:#aaa;padding:0;text-align:center}
+.av img{width:100%;height:100%;object-fit:cover}
+h1{font-size:34px;font-weight:800;letter-spacing:.02em;margin-top:14px;background:linear-gradient(180deg,#fff,#8d8d94);-webkit-background-clip:text;background-clip:text;color:transparent}
+.profile p{color:#999;max-width:30ch;margin:4px auto 0}
+label,h2{display:block;font:11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#999;margin:16px 0 7px}
+h2{margin:0 0 14px;color:#ddd;display:flex;align-items:center;gap:10px}
+h2 b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#000}
+input,select{width:100%;background:#000b;color:#fff;border:1px solid #ffffff22;border-radius:14px;padding:13px 14px;font:inherit;transition:.2s}
+input:focus,select:focus{outline:0;border-color:#ddd;box-shadow:0 0 0 3px #ffffff1c}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+button{font:600 14px Manrope,sans-serif;cursor:pointer;border-radius:14px;border:1px solid #ffffff1f;background:#0008;color:#ccc;padding:12px;flex:1;transition:.2s}
+button:active{transform:scale(.97)}
+[data-k]{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px}
+[data-k] svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
+button.on,.go{background:linear-gradient(135deg,#fff,#d6d6da 50%,#96969d);color:#000;border-color:#fff;font-weight:800}
+.go{display:block;width:100%;padding:17px;border-radius:18px;font-size:16px;box-shadow:0 10px 30px #ffffff26}
+.go:disabled{opacity:.5;cursor:wait}
+label.add{border:1.5px dashed #ffffff44;border-radius:16px;padding:22px 12px;text-align:center;text-transform:none;letter-spacing:0;font:600 14px Manrope,sans-serif;color:#ccc;cursor:pointer;word-break:break-word;margin-top:14px}
+label#consent{text-transform:none;letter-spacing:0;font:13px Manrope}
+input[type=file]{display:none}
+summary{cursor:pointer;margin-top:8px;font-weight:600;color:#bbb}
+progress{width:100%;height:8px;margin-top:16px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#222}
+progress::-webkit-progress-bar{background:#222}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#666,#fff);transition:width .6s}
+progress::-moz-progress-bar{background:#ddd}
+#status{text-align:center;margin:10px 0}
+a.go{text-align:center;text-decoration:none;margin:10px 0}
+ul{list-style:none}li{padding:10px 0;border-top:1px solid #ffffff14;color:#bbb;word-break:break-word}
+#toast{position:fixed;z-index:9;left:16px;right:16px;bottom:20px;max-width:488px;margin:auto;background:#fff;color:#000;font-weight:600;border-radius:14px;padding:14px;display:none}
+</style>
+</head>
+<body>
+<div class="orb" style="width:180px;height:180px;top:8%;left:-70px"></div>
+<div class="orb" style="width:120px;height:120px;top:55%;right:-30px;animation-delay:-6s"></div>
+<div class="orb" style="width:70px;height:70px;bottom:6%;left:12%;animation-delay:-3s"></div>
+<main>
+<section class="profile">
+  <label class="av" style="margin:auto;display:grid"><span id="lt">Add<br>MX BD EDITZ<br>logo</span><input type="file" id="logo" accept="image/*"></label>
+  <h1>AHNAF YT</h1>
+  <p>APK Studio by MX BD EDITZ. Turn any website into an Android app.</p>
+</section>
+<form id="form">
+<section>
+  <h2><b>1</b>Choose source</h2>
+  <div class="row">
+    <button type="button" data-k="html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>HTML / ZIP</button>
+    <button type="button" data-k="url"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Web link</button>
+    <button type="button" data-k="php"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>PHP</button>
+  </div>
+  <div id="fileBox"><label class="add"><span id="fn">+ Choose file (max 50 MB)</span><input type="file" id="file"></label></div>
+  <div id="urlBox" hidden><label for="url">Website URL</label><input id="url" placeholder="https://example.com"></div>
+  <label id="consent" hidden><input type="checkbox" id="agree" style="width:auto"> I agree that my PHP file is sent to the API owner's Telegram backup. SQLite, storage and uploads are not supported.</label>
+</section>
+<section>
+  <h2><b>2</b>App details</h2><label for="name">App name</label><input id="name" maxlength="120" placeholder="My Awesome App">
+  <label for="pkg">Package name (optional)</label>
+  <div class="row"><input id="pkg" placeholder="com.myname.myapp" style="flex:3"><button type="button" id="auto">Auto</button></div>
+  <label class="add"><span id="in">+ App icon (optional, PNG/JPG, max 12 MB)</span><input type="file" id="icon" accept=".png,.jpg,.jpeg"></label>
+  <details><summary>Customize</summary><div class="grid" id="opts"></div></details>
+</section>
+<button class="go" id="go">Build APK</button>
+<progress id="bar" max="100" hidden></progress>
+<p id="status" role="status"></p>
+<div id="out"></div>
+</form>
+<section style="margin-top:14px"><h2>My builds</h2><ul id="hist"></ul></section>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+const $=id=>document.getElementById(id), MB=1048576;
+const API="https://api.apkcreatorx.cv/api/v1/build";
+const D={version_name:"1.0",version_code:"1",appearance_mode:"auto",rotation:"auto",splash:"true",fullscreen:"false",swipe_refresh:"true",camera:"false",microphone:"false"};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let kind="html",timer;
+function toast(m){$("toast").textContent=m;$("toast").style.display="block";clearTimeout(timer);timer=setTimeout(()=>$("toast").style.display="none",4000)}
+
+for(const[k,v]of Object.entries(D)){
+  const w=document.createElement("div"),id="o_"+k;
+  const list=v==="true"||v==="false"?["true","false"]:k==="appearance_mode"?["auto","light","dark"]:k==="rotation"?["auto","portrait","landscape"]:null;
+  w.innerHTML=`<label for="${id}">${k.replace(/_/g," ")}</label>`+(list?`<select id="${id}">${list.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("")}</select>`:`<input id="${id}" value="${v}">`);
+  $("opts").append(w);
+}
+function showLogo(src){const i=new Image();i.src=src;i.alt="MX BD EDITZ logo";$("lt").replaceChildren(i)}
+if(get("logo"))showLogo(get("logo"));
+$("logo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{showLogo(r.result);put("logo",r.result)};r.readAsDataURL(f)};
+
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+  kind=b.dataset.k;
+  document.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b));
+  $("fileBox").hidden=kind==="url";$("urlBox").hidden=kind!=="url";$("consent").hidden=kind!=="php";
+  $("file").value="";$("fn").textContent="+ Choose file (max 50 MB)";
+});
+$("file").onchange=e=>$("fn").textContent=e.target.files[0]?.name||"+ Choose file";
+$("icon").onchange=e=>$("in").textContent=e.target.files[0]?.name||"+ App icon";
+$("auto").onclick=()=>$("pkg").value="com.ahnafyt.app"+Array.from({length:6},()=>"abcdefghijklmnopqrstuvwxyz"[Math.random()*26|0]).join("");
+
+const history_=()=>{try{return JSON.parse(get("builds"))||[]}catch(e){return[]}};
+let builds=history_();
+function renderHist(){$("hist").replaceChildren(...(builds.length?builds:["No builds yet."]).map(t=>Object.assign(document.createElement("li"),{textContent:t})))}
+renderHist();
+
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const fd=new FormData(),name=$("name").value.trim(),pkg=$("pkg").value.trim();
+  if(kind==="url"){
+    let u=$("url").value.trim();if(!u.includes("://"))u="https://"+u;
+    try{const p=new URL(u);if(!/^https?:$/.test(p.protocol)||!p.hostname.includes(".")||p.username)throw 0}catch(x){return toast("Enter a valid website URL.")}
+    fd.append("url",u);
+  }else{
+    const f=$("file").files[0],ok=kind==="php"?/\.php$/i:/\.(html?|zip)$/i;
+    if(!f||!ok.test(f.name)||!f.size||f.size>50*MB)return toast("Choose a valid file (max 50 MB).");
+    if(kind==="php"){if(!$("agree").checked)return toast("Please accept the PHP notice.");fd.append("php_consent","yes")}
+    fd.append(kind,f);
+  }
+  if(!name||new Blob([name]).size>120)return toast("Enter an app name.");
+  fd.append("app_name",name);
+  if(pkg){if(!/^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/.test(pkg))return toast("Package name is not valid.");fd.append("package_name",pkg)}
+  const ic=$("icon").files[0];
+  if(ic){if(!/\.(png|jpe?g)$/i.test(ic.name)||ic.size>12*MB)return toast("Icon must be PNG/JPG up to 12 MB.");fd.append("icon",ic)}
+  for(const k in D)fd.append(k,$("o_"+k).value.trim());
+
+  $("go").disabled=true;$("bar").hidden=false;$("out").replaceChildren();
+  let pct=0;$("bar").value=0;$("status").textContent="Building your APK…";
+  const tick=setInterval(()=>{if(pct<90)$("bar").value=pct+=10},3000);
+  const ctl=new AbortController(),stop=setTimeout(()=>ctl.abort(),300000);
+  try{
+    const r=await fetch(API,{method:"POST",body:fd,signal:ctl.signal});
+    if(!r.ok||!(r.headers.get("content-type")||"").startsWith("application/vnd.android.package-archive")){
+      let m;try{m=(await r.json()).error}catch(x){}
+      throw new Error(m||"HTTP "+r.status);
+    }
+    const apk=await r.blob(),size=(apk.size/1024).toFixed(1)+" KB";
+    const file=(name.replace(/[\\/:*?"<>|]/g,"_").replace(/^[. ]+|[. ]+$/g,"")||"app")+".apk";
+    const a=Object.assign(document.createElement("a"),{className:"go",href:URL.createObjectURL(apk),download:file,textContent:"Download "+file+" ("+size+")"});
+    $("out").append(a);$("bar").value=100;$("status").textContent="Your APK is ready!";
+    builds=[name+" ("+size+")",...builds].slice(0,10);put("builds",JSON.stringify(builds));renderHist();
+  }catch(x){
+    $("bar").hidden=true;
+    $("status").textContent="Build failed: "+(x instanceof TypeError?"Could not reach the API. The server may be blocking browser requests (CORS).":x.message);
+  }finally{clearInterval(tick);clearTimeout(stop);$("go").disabled=false}
+};
+</script>
+</body>
+</html>
